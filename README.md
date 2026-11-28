@@ -1,44 +1,53 @@
-Trip Service Kata
-=================
+# Trip Service — Evolução e Modernização de um Sistema Legado
 
-Kata for legacy code hands-on session. The objective is to test and refactor the legacy TripService class.
+Trabalho da disciplina de Evolução de Software (UCSAL, 2026.2): análise, engenharia reversa e
+refatoração do **Trip Service Kata**, um exemplo clássico de código legado com dependências
+"hard-wired" (sessão HTTP e banco de dados acoplados direto na regra de negócio).
 
-The end result should be well-crafted code that express the domain.
+Base original: [sandromancuso/trip-service-kata](https://github.com/sandromancuso/trip-service-kata)
+(versão Python de [bricef](https://github.com/bricef/trip-service-kata)). Mantivemos apenas a
+implementação em Python. O README original está em [`docs/README_upstream.md`](docs/README_upstream.md).
 
-You can [watch the video](https://www.youtube.com/watch?v=_NnElPO5BU0) with my solution. Although quite long, I explain my whole thought process while writting tests, how I break dependencies, the reasons for refactoring and re-desining the code (tests and production code), and why certain steps are important. I also cover how often I commit and why I do it.
+## Regras de negócio
 
-The video is full of tips and tricks that can be used in any language.
+Imagine uma rede social para viajantes:
 
-## Business Rules
+- É preciso estar logado para ver qualquer conteúdo; se não estiver, o código lança uma exceção.
+- Só é possível ver as viagens de outro usuário se você for amigo dele.
 
-Imagine a social networking website for travellers:
-- You need to be logged in to see the content
-- You need to be a friend to see someone else's trips
-- If you are not logged in, the code throws an exception
+## Estrutura
 
+```
+legacy/                  # Código legado CONGELADO. Não editar. Serve de "Antes" e para a demo.
+  tripservice.py         #   ponto de partida exato do que está em src/
+  tripservice_original.py
+  tripservice_mechanical/ #  tradução literal do Java (tem bugs; ver docs/etapa-2)
+src/trip_service/        # Código que está sendo refatorado ("Depois")
+tests/                   # Testes automatizados (pytest)
+docs/etapa-1..5/         # Entregáveis de cada etapa do projeto
+.github/                 # CI, templates de issue e de pull request
+```
 
-## Exercise Rules
+## Como rodar
 
-- Our job is to write tests for the TripService class until we have 100% coverage
-- Once we have 100% coverage, we need to refactor and make the code better.
-- At the end of the refactoring, both tests and production code should clearly describe the business rules
+Requisitos: Python 3.10+.
 
-## Exercise Constraints
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+pytest                           # roda os testes com relatório de cobertura
+```
 
-- We cannot manually change production code if not covered by tests, that means:
-    - We cannot type type of the TripService class while still not covered by tests
-- If we need to change the TripService class in order to test, you can do so using automated refactorings (via IDE)
-- We CANNOT change the public interface of TripService, that means:
-    - We cannot change its constructor
-    - We cannot change the method signature
-    - Both changes above might cause other classes to change, which is not desirable now
-- We CANNOT introduce state in the TripService
-    - TripService is stateless. Introducing state may cause multi-thread issues
+## Etapas do projeto
 
-## Problem to solve
-Unit tests for TripService must not call the real UserSession and TripDAO. It should solely focus on the TripService. The real classes have dependencies on resources (HTTP session, database) that are not available at unit test level. Unit tests will break if involving the real collaborators.
+| Etapa | Entregável | Peso |
+|---|---|---|
+| 1 | Escolha e descrição do sistema legado | 1,0 |
+| 2 | Engenharia reversa e diagnóstico técnico | 2,0 |
+| 3 | Refatoração prática + testes automatizados | 3,0 |
+| 4 | Relatório técnico (ABNT, mín. 8 páginas) | 2,0 |
+| 5 | Apresentação e demonstração (legado vs. refatorado) | 1,0 |
 
-![image](https://user-images.githubusercontent.com/6353105/232825748-52649c10-eb15-40c2-bdf7-3cb42874980e.png)
-
-
-[Extracted rules from here](https://miro.com/app/board/uXjVOanLakQ=/)
+O andamento fica nas [Issues](../../issues). Antes de contribuir, leia o
+[CONTRIBUTING.md](CONTRIBUTING.md).
